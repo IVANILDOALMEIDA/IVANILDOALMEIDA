@@ -173,11 +173,11 @@ Rust         ██░░░░░░░░░░░░░░░░░░  10%
 
 | 🕹️ Jogo | O que é |
 |---------|---------|
-| [**HACK.exe**](https://IVANILDOALMEIDA.github.io/IVANILDOALMEIDA/hack/) | Quebra o código de 4 dígitos do mainframe em 8 tentativas |
-| [**FIREWALL.sh**](https://IVANILDOALMEIDA.github.io/IVANILDOALMEIDA/firewall/) | Usa comandos Linux (`ls`, `cat`, `grep`...) para desbloquear a firewall |
+| [**HACK.exe**](https://ivanildoalmeida.github.io/IVANILDOALMEIDA/hack/) | Quebra o código de 4 dígitos do mainframe em 8 tentativas |
+| [**FIREWALL.sh**](https://ivanildoalmeida.github.io/IVANILDOALMEIDA/firewall/) | Usa comandos Linux (`ls`, `cat`, `grep`...) para desbloquear a firewall |
 
-[![HACK](https://img.shields.io/badge/▶_JOGAR_HACK.exe-000000?style=for-the-badge&logo=gnometerminal&logoColor=33ff66)](https://IVANILDOALMEIDA.github.io/IVANILDOALMEIDA/hack/)
-[![FIREWALL](https://img.shields.io/badge/▶_JOGAR_FIREWALL.sh-000000?style=for-the-badge&logo=linux&logoColor=33ff66)](https://IVANILDOALMEIDA.github.io/IVANILDOALMEIDA/firewall/)
+[![HACK](https://img.shields.io/badge/▶_JOGAR_HACK.exe-000000?style=for-the-badge&logo=gnometerminal&logoColor=33ff66)](https://ivanildoalmeida.github.io/IVANILDOALMEIDA/hack/)
+[![FIREWALL](https://img.shields.io/badge/▶_JOGAR_FIREWALL.sh-000000?style=for-the-badge&logo=linux&logoColor=33ff66)](https://ivanildoalmeida.github.io/IVANILDOALMEIDA/firewall/)
 
 ### 🐍 A cobra a comer as minhas contribuições
 
