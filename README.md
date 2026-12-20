@@ -26,7 +26,6 @@
 const eu = {
   nome: "Ivanildo Almeida",
   funcao: "Software Developer and CyberSec Enthusiast",
-  localizacao: "Luanda, Angola 🇦🇴",
   idiomas: /* just for now */ ["Português 🇦🇴", "English 🇬🇧", "Français 🇫🇷"],
   perguntaMeSobre: ["Códigos", "Linux", "Porque é que funciona na minha máquina"],
   funFact: "A minha password é tão forte que nem eu me lembro dela.",
