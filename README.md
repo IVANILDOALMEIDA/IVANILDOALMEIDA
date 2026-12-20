@@ -14,7 +14,7 @@
 ![Status](https://img.shields.io/badge/status-disponível_para_trabalho-brightgreen?style=for-the-badge)
 ![Coffee](https://img.shields.io/badge/coffee-∞-brown?style=for-the-badge)
 
-[📄 Resumé](#-cat-sobre_mimjs) · [🧬 Skills](#-skills---nivel) · [💼 Experiência](#-git-log---experience) · [🚀 Projetos](#-projetos---destaque) · [🎮 Jogos](#-zona-de-jogos) · [📬 Contacto](#-contactosh)
+[📄 Resumé](#-cat-sobre_mimjs) · [🧬 Skills](#-skills---nivel)  · [🎮 Jogos](#-zona-de-jogos) · [📬 Contacto](#-contactosh)
 
 </div>
 
