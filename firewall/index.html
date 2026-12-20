@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>FIREWALL.sh</title>
+<meta name="claude:search" content="Jogo de puzzle em terminal falso estilo hacker onde se aprendem comandos Linux como ls, cat, cd e grep para seguir pistas e desbloquear uma firewall. Fundo escuro com texto verde e chuva de caracteres estilo Matrix. Parecido com um jogo de aprender a linha de comandos.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#050a07;--fg:#33ff66;--dim:#1f8f3f;--warn:#ffcc33;--bad:#ff4d5e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#050a07;--fg:#33ff66;--dim:#1f8f3f;--warn:#ffcc33;--bad:#ff4d5e}}
+:root[data-theme="dark"]{--bg:#050a07;--fg:#33ff66;--dim:#1f8f3f;--warn:#ffcc33;--bad:#ff4d5e}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Courier New",ui-monospace,monospace}
+canvas{position:fixed;inset:0;width:100%;height:100%;opacity:.2;z-index:0}
+#term{position:relative;z-index:1;height:100%;max-width:760px;margin:0 auto;padding:16px;display:flex;flex-direction:column;box-sizing:border-box}
+#goal{border:1px solid var(--dim);padding:6px 10px;margin-bottom:10px;color:var(--warn)}
+#out{flex:1;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+.dim{color:var(--dim)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+#row{display:flex;gap:8px;border-top:1px solid var(--dim);padding-top:10px}
+#in{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--fg);font:inherit;caret-color:var(--fg)}
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+<div id="term">
+  <div id="goal"></div>
+  <div id="out" aria-live="polite"></div>
+  <div id="row"><span id="ps"></span><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="comando"></div>
+</div>
+<script>
+const out=document.getElementById('out'),inp=document.getElementById('in'),goalEl=document.getElementById('goal'),ps=document.getElementById('ps');
+const FS={
+ '/':{dirs:['home','var','etc'],files:{}},
+ '/home':{dirs:['user'],files:{}},
+ '/home/user':{dirs:[],files:{
+  'nota.txt':"Equipa de segurança: a firewall foi trancada.\nO administrador deixou uma pista escondida nesta pasta.\nDica: ficheiros que começam por ponto não aparecem num ls normal.",
+  '.segredo':"Boa! Os logs do sistema guardam quem tentou entrar.\nVai a /var/log e procura a palavra ALERTA no acesso.log com grep."}},
+ '/var':{dirs:['log'],files:{}},
+ '/var/log':{dirs:[],files:{'acesso.log':"10:01 login ok user=ana\n10:03 login ok user=bruno\n10:07 ALERTA 10.0.0.66 tentou aceder ao servidor. chave=DELTA-7\n10:09 login ok user=carla\n10:12 logout user=ana"}},
+ '/etc':{dirs:[],files:{'firewall.conf':"# firewall.conf\nestado=BLOQUEADO\nPara desbloquear usa: unlock <chave>"}}
+};
+const goals=[["nota","Lê a nota na tua pasta (cat nota.txt)","Usa: cat nota.txt"],
+ ["hidden","Descobre os ficheiros escondidos","Usa: ls -a"],
+ ["segredo","Lê o ficheiro secreto","Usa: cat .segredo"],
+ ["alerta","Procura o intruso nos logs","Usa: grep ALERTA /var/log/acesso.log"],
+ [null,"Desbloqueia a firewall com a chave","Usa: unlock <chave>"]];
+let cwd='/home/user',flags={},moves=0,done=false;
+
+function p(t,c){const d=document.createElement('div');d.textContent=t;if(c)d.className=c;out.appendChild(d);out.scrollTop=out.scrollHeight}
+function cur(){return goals.find(g=>!g[0]||!flags[g[0]])}
+function ui(){goalEl.textContent="🎯 Missão: "+cur()[1];ps.textContent="user@firewall:"+cwd+"$"}
+function norm(path){const parts=(path.startsWith('/')?path:cwd+'/'+path).split('/').filter(Boolean),r=[];for(const x of parts){if(x==='.')continue;if(x==='..')r.pop();else r.push(x)}return '/'+r.join('/')}
+function split(path){const n=norm(path),i=n.lastIndexOf('/');return [n.slice(0,i)||'/',n.slice(i+1)]}
+
+function cmd(line){
+  const t=line.trim();p(ps.textContent+" "+t,"dim");if(!t)return;
+  if(done){if(t==='restart'){location.reload()}else p("Escreve 'restart' para jogar de novo.","dim");return}
+  moves++;
+  const a=t.split(/\s+/),c=a[0].toLowerCase(),args=a.slice(1);
+  const flagsArg=args.filter(x=>x[0]==='-'),rest=args.filter(x=>x[0]!=='-');
+  if(c==='help')p("Comandos: ls [-a] [pasta] · cd <pasta> · cat <ficheiro> · grep <palavra> <ficheiro> · pwd · unlock <chave> · hint · clear");
+  else if(c==='clear')out.innerHTML='';
+  else if(c==='pwd')p(cwd);
+  else if(c==='hint')p("[hint] "+cur()[2],"warn");
+  else if(c==='ls'){
+    const d=norm(rest[0]||'.'),f=FS[d];
+    if(!f)p("ls: não existe: "+(rest[0]||''),"bad");
+    else{
+      const all=flagsArg.some(x=>x.includes('a')),files=Object.keys(f.files);
+      if(all&&files.some(x=>x[0]==='.'))flags.hidden=true;
+      p([...f.dirs.map(x=>x+"/"),...files.filter(x=>all||x[0]!=='.')].join("   ")||"(vazio)");
+    }
+  }
+  else if(c==='cd'){const n=norm(rest[0]||'/home/user');if(FS[n])cwd=n;else p("cd: pasta não existe: "+rest[0],"bad")}
+  else if(c==='cat'){
+    if(!rest[0]){p("cat: diz-me qual ficheiro","bad")}
+    else{const [d,f]=split(rest[0]),file=FS[d]&&FS[d].files[f];
+      if(file===undefined)p("cat: ficheiro não encontrado: "+rest[0],"bad");
+      else{p(file);if(f==='nota.txt')flags.nota=true;if(f==='.segredo')flags.segredo=true}}
+  }
+  else if(c==='grep'){
+    if(rest.length<2){p("uso: grep <palavra> <ficheiro>","bad")}
+    else{const [d,f]=split(rest[1]),file=FS[d]&&FS[d].files[f];
+      if(file===undefined)p("grep: ficheiro não encontrado","bad");
+      else{const m=file.split("\n").filter(l=>l.toLowerCase().includes(rest[0].toLowerCase()));
+        p(m.length?m.join("\n"):"(sem resultados)");
+        if(f==='acesso.log'&&m.some(l=>l.includes('ALERTA')))flags.alerta=true}}
+  }
+  else if(c==='unlock'){
+    if((rest[0]||'').toUpperCase()==='DELTA-7')win();else p("[X] Chave inválida. A firewall ri-se de ti.","bad");
+  }
+  else if(c==='sudo')p("Boa tentativa. Aqui és só um user normal. 😏","warn");
+  else p("comando não encontrado: "+c+" (tenta 'help')","bad");
+  ui();
+}
+
+function win(){
+  done=true;
+  p("\n ╔═════════════════════════════╗\n ║  FIREWALL DESBLOQUEADA ✔    ║\n ╚═════════════════════════════╝","warn");
+  p("Missão cumprida em "+moves+" comandos. Já sabes usar ls, cat, cd e grep como um profissional! 🐧");
+  p("Escreve 'restart' para jogar outra vez.","dim");
+  goalEl.textContent="✅ Missão concluída";
+}
+
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=inp.value;inp.value='';cmd(v)}});
+document.addEventListener('click',()=>inp.focus());
+p("FIREWALL.sh — Puzzle de linha de comandos","warn");
+p("A firewall do servidor foi trancada. Usa comandos Linux para seguir as pistas e desbloqueá-la.");
+p("Escreve 'help' para ver os comandos e 'hint' se ficares preso.","dim");
+ui();inp.focus();
+
+const cv=document.getElementById('rain'),cx=cv.getContext('2d');let drops;
+function size(){cv.width=innerWidth;cv.height=innerHeight;drops=Array(Math.floor(cv.width/16)).fill(1)}
+addEventListener('resize',size);size();
+setInterval(()=>{cx.fillStyle='rgba(5,10,7,.08)';cx.fillRect(0,0,cv.width,cv.height);cx.fillStyle='#33ff66';cx.font='14px monospace';
+ drops.forEach((y,i)=>{cx.fillText(String.fromCharCode(0x30A0+Math.random()*96),i*16,y*16);if(y*16>cv.height&&Math.random()>.975)drops[i]=0;drops[i]++})},50);
+</script>
+</body>
+</html>

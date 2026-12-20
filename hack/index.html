@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>HACK.exe</title>
+<meta name="claude:search" content="Jogo de terminal estilo hacker em que se tenta descobrir um código secreto de 4 dígitos em 8 tentativas, parecido com Mastermind. Fundo escuro com chuva de caracteres estilo Matrix e texto verde fosforescente. Comandos como help, start, hint e clear.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#050a07;--fg:#33ff66;--dim:#1f8f3f;--warn:#ffcc33;--bad:#ff4d5e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#050a07;--fg:#33ff66;--dim:#1f8f3f;--warn:#ffcc33;--bad:#ff4d5e}}
+:root[data-theme="dark"]{--bg:#050a07;--fg:#33ff66;--dim:#1f8f3f;--warn:#ffcc33;--bad:#ff4d5e}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Courier New",ui-monospace,monospace}
+canvas{position:fixed;inset:0;width:100%;height:100%;opacity:.25;z-index:0}
+#term{position:relative;z-index:1;height:100%;max-width:760px;margin:0 auto;padding:16px;display:flex;flex-direction:column;box-sizing:border-box}
+#out{flex:1;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+.dim{color:var(--dim)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+#row{display:flex;gap:8px;border-top:1px solid var(--dim);padding-top:10px}
+#in{flex:1;background:transparent;border:0;outline:0;color:var(--fg);font:inherit;caret-color:var(--fg)}
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+<div id="term">
+  <div id="out" aria-live="polite"></div>
+  <div id="row"><span>root@mainframe:~$</span><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="comando"></div>
+</div>
+<script>
+const out=document.getElementById('out'),inp=document.getElementById('in');
+let code=[],tries=0,active=false;
+
+function p(t,c){const d=document.createElement('div');d.textContent=t;if(c)d.className=c;out.appendChild(d);out.scrollTop=out.scrollHeight}
+
+function banner(){
+  p("██╗  ██╗ █████╗  ██████╗██╗  ██╗\n██║  ██║██╔══██╗██╔════╝██║ ██╔╝\n███████║███████║██║     █████╔╝ \n██╔══██║██╔══██║██║     ██╔═██╗ \n██║  ██║██║  ██║╚██████╗██║  ██╗\n╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝");
+  p("HACK.exe v1.0 — Invade o mainframe","warn");
+  p("Escreve 'start' para começar ou 'help' para ver os comandos.","dim");
+}
+
+function start(){
+  code=[];
+  while(code.length<4){const n=Math.floor(Math.random()*10);if(!code.includes(n))code.push(n)}
+  tries=8;active=true;
+  p("\n[+] Ligação ao mainframe estabelecida...","dim");
+  p("[+] Firewall detetada. Precisas de quebrar o código de acesso.");
+  p("    4 dígitos, todos diferentes. Tens 8 tentativas.","warn");
+}
+
+function guess(g){
+  const d=g.split('').map(Number);
+  if(new Set(d).size!==4){p("[!] Usa 4 dígitos diferentes entre si.","bad");return}
+  tries--;
+  let exact=0,common=0;
+  d.forEach((n,i)=>{if(n===code[i])exact++;if(code.includes(n))common++});
+  const mis=common-exact;
+  if(exact===4){win();return}
+  p("> "+g+"   ✔ posição certa: "+exact+"   ~ dígito existe noutro sítio: "+mis);
+  if(tries===0){
+    active=false;
+    p("\n[X] ACESSO NEGADO. A segurança localizou-te.","bad");
+    p("    O código era "+code.join('')+". Escreve 'start' para tentar outra vez.","dim");
+  }else{
+    p("    Tentativas restantes: "+tries,"dim");
+  }
+}
+
+function win(){
+  active=false;
+  p("\n ╔═══════════════════════╗\n ║   ACCESS  GRANTED     ║\n ╚═══════════════════════╝","warn");
+  p("[✔] Código "+code.join('')+" quebrado com "+(8-tries)+" tentativa(s). Boa, hacker! 😎");
+  p("    Escreve 'start' para jogar de novo.","dim");
+}
+
+function cmd(line){
+  const t=line.trim();
+  p("root@mainframe:~$ "+t,"dim");
+  const c=t.toLowerCase();
+  if(!c)return;
+  if(c==='help'){p("Comandos: start · hint · clear · whoami · ls · sudo\nDurante o jogo, escreve 4 dígitos (ex.: 1234).")}
+  else if(c==='start')start();
+  else if(c==='clear'){out.innerHTML=''}
+  else if(c==='hint'){
+    if(!active)p("[!] Começa um jogo primeiro.","bad");
+    else if(tries<=1)p("[!] Sem hints na última tentativa.","bad");
+    else{tries--;const i=Math.floor(Math.random()*4);p("[hint] O dígito na posição "+(i+1)+" é "+code[i]+". (custou 1 tentativa)","warn");p("    Tentativas restantes: "+tries,"dim")}
+  }
+  else if(c==='whoami')p("um futuro admin do sistema.");
+  else if(c==='ls')p("segredos.txt  passwords_nao_abrir/  memes.zip  README.md");
+  else if(c.startsWith('sudo'))p("Boa tentativa. Este incidente vai ser reportado. (a ninguém)","warn");
+  else if(c==='rm -rf /')p("Nem penses nisso. 🙂","bad");
+  else if(/^\d{4}$/.test(c)){if(active)guess(c);else p("[!] Escreve 'start' primeiro.","bad")}
+  else p("comando não encontrado: "+t+" (tenta 'help')","bad");
+}
+
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=inp.value;inp.value='';cmd(v)}});
+document.addEventListener('click',()=>inp.focus());
+banner();inp.focus();
+
+// chuva de Matrix
+const cv=document.getElementById('rain'),cx=cv.getContext('2d');
+let cols,drops;
+function size(){cv.width=innerWidth;cv.height=innerHeight;cols=Math.floor(cv.width/16);drops=Array(cols).fill(1)}
+addEventListener('resize',size);size();
+setInterval(()=>{
+  cx.fillStyle='rgba(5,10,7,.08)';cx.fillRect(0,0,cv.width,cv.height);
+  cx.fillStyle='#33ff66';cx.font='14px monospace';
+  drops.forEach((y,i)=>{
+    cx.fillText(String.fromCharCode(0x30A0+Math.random()*96),i*16,y*16);
+    if(y*16>cv.height&&Math.random()>.975)drops[i]=0;
+    drops[i]++;
+  });
+},50);
+</script>
+</body>
+</html>
